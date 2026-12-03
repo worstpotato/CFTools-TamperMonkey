@@ -142,6 +142,22 @@ to `Advanced` if you do not see it).
 CFTools changes its markup from time to time, which is usually why a button stops
 appearing. The script has a debug mode that logs what it did and did not find.
 
+### Script paused for a CFTools redesign
+
+When a CFTools redesign breaks the script, an update may ship it paused: it adds no
+buttons and runs no jobs, and the console shows `[CFTools Tools] Paused while it is
+updated for the new CFTools UI.` This is on purpose. A later update turns it back on
+once it works with the new UI, so keep the script installed and let it update.
+
+The Tampermonkey menu then shows `Paused for CFTools redesign: run anyway (developer)`.
+That entry is for working on the script against the new UI. It runs the unfixed
+script, so features may misbehave. Choose it again to go back to paused. It is stored
+per browser as `codex-dev-run-while-disabled`.
+
+For maintainers: the switch is `SCRIPT_ENABLED` near the top of `cftools-vpp.user.js`.
+Set it to `false` to pause, `true` to resume, and bump `@version` either way so the
+change reaches users.
+
 Turn on `Enable debug logging` from the Tampermonkey menu (see Settings above), then
 open devtools and look for `[CFTools Tools]` lines in the console. They report what the
 script found and did not find on the page.

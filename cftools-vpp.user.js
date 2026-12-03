@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         CFTools Tools: Helper Script
 // @namespace    austin.cftools.vpp
-// @version      5.14.0
+// @version      5.15.0
 // @description  Adds coordinate copy tools, Discord ban entry creation, profile trace comparison helpers, and server-log shortcuts for CFTools
 // @match        https://*cftools*/*
 // @match        https://*.cftools.cloud/*
@@ -21,6 +21,55 @@
 
 (function () {
   'use strict';
+
+  /*************** Kill switch ***************/
+  // Master switch for shipping a paused script. Set it to false when a CFTools
+  // redesign breaks the selectors: users installing from main then get a script
+  // that does nothing at all, instead of one that clicks around a UI it no longer
+  // understands and corrupts long-running compare / scan jobs. Set it back to true
+  // once the script works with the new UI.
+  const SCRIPT_ENABLED = true;
+
+  // Developer override, so the paused script can still be run and fixed against
+  // the new UI. It is a per-browser value in GM storage, never shipped on, and
+  // only offered in the menu while the script is paused.
+  const DEV_RUN_WHILE_DISABLED_STORAGE_KEY = 'codex-dev-run-while-disabled';
+
+  if (!SCRIPT_ENABLED) {
+    // Feature-detected like every other GM_* call; without storage the override
+    // simply cannot be turned on and the script stays paused.
+    let devOverride = false;
+    try {
+      devOverride = typeof GM_getValue === 'function'
+        && GM_getValue(DEV_RUN_WHILE_DISABLED_STORAGE_KEY, false) === true;
+    } catch {}
+
+    if (typeof GM_registerMenuCommand === 'function' && typeof GM_setValue === 'function') {
+      try {
+        GM_registerMenuCommand(
+          devOverride
+            ? 'Paused for CFTools redesign: stop running anyway (developer)'
+            : 'Paused for CFTools redesign: run anyway (developer)',
+          () => {
+            try {
+              GM_setValue(DEV_RUN_WHILE_DISABLED_STORAGE_KEY, !devOverride);
+            } catch {
+              return;
+            }
+            // Starting or tearing down every feature in place is not worth it for
+            // a developer-only switch: a reload gives a clean start either way.
+            location.reload();
+          },
+        );
+      } catch {}
+    }
+
+    if (!devOverride) {
+      console.info('[CFTools Tools] Paused while it is updated for the new CFTools UI.');
+      return;
+    }
+    console.warn('[CFTools Tools] Paused, but running anyway because of the developer override.');
+  }
 
   // Settings live in the script's own Tampermonkey storage, so they are toggled
   // from the Tampermonkey menu (click the toolbar icon while on a CFTools page)
